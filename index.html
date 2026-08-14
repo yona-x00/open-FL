@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open FL - GitHub Profile & Repo Logo Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;600;800&display=swap');
+
+        :root {
+            --bg-dark: #0d1117;
+            --panel-bg: rgba(22, 27, 34, 0.9);
+            --border-color: rgba(240, 246, 252, 0.1);
+            --accent: #ff7700;
+            --accent-glow: rgba(255, 119, 0, 0.4);
+            --text-main: #f3f4f6;
+            --text-muted: #8b949e;
+            --glass-blur: blur(16px);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            background: radial-gradient(circle at 50% 0%, #161b22 0%, var(--bg-dark) 70%);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            letter-spacing: 2px;
+            color: #ff7700;
+            margin: 0 0 5px 0;
+            text-shadow: 0 0 15px rgba(255, 119, 0, 0.3);
+        }
+
+        header p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .studio-container {
+            display: grid;
+            grid-template-columns: 380px 520px;
+            gap: 20px;
+            background: var(--panel-bg);
+            backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        /* --- Controls Sidebar --- */
+        .controls-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            border-right: 1px solid var(--border-color);
+            padding-right: 20px;
+            max-height: 520px;
+            overflow-y: auto;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-group label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        input[type="text"] {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus {
+            border-color: #ff7700;
+        }
+
+        select {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            outline: none;
+            cursor: pointer;
+        }
+        select option {
+            background: #161b22;
+            color: #fff;
+        }
+
+        .color-pickers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .color-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border-color);
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+        .color-wrapper input[type="color"] {
+            border: none;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            background: none;
+            cursor: pointer;
+        }
+        .color-wrapper span {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .preset-btn {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .preset-btn:hover {
+            background: #ff7700;
+            border-color: #ff7700;
+            color: #fff;
+        }
+
+        /* --- Preview Stage --- */
+        .preview-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .logo-canvas-box {
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle at center, #1f242c 0%, #0d1117 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        #logoPreviewElement {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .logo-emblem {
+            width: 140px;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .logo-text-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .logo-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            margin: 0;
+            line-height: 1.1;
+        }
+
+        .logo-subtitle {
+            font-family: 'Inter', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 6px;
+            opacity: 0.7;
+        }
+
+        /* Action Buttons */
+        .actions-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .action-btn {
+            flex: 1;
+            background: #ff7700;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 119, 0, 0.4);
+            transition: filter 0.2s, transform 0.1s;
+        }
+        .action-btn:hover {
+            filter: brightness(1.15);
+            transform: translateY(-1px);
+        }
+        .action-btn.secondary {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--border-color);
+            box-shadow: none;
+            color: var(--text-main);
+        }
+        .action-btn.secondary:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        #exportCanvas { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>⚡ OPEN FL ✦ GITHUB LOGO FORGE</h1>
+        <p>Design custom Open FL badges, avatars, and repository icons for GitHub.</p>
+    </header>
+
+    <div class="studio-container">
+        <!-- Sidebar Controls -->
+        <div class="controls-sidebar">
+            <div class="control-group">
+                <label>Quick Presets</label>
+                <div class="presets-grid">
+                    <button class="preset-btn" onclick="applyPreset('orange')">Neon FL</button>
+                    <button class="preset-btn" onclick="applyPreset('github')">Classic GH</button>
+                    <button class="preset-btn" onclick="applyPreset('cyber')">Cyber</button>
+                    <button class="preset-btn" onclick="applyPreset('emerald')">Emerald</button>
+                    <button class="preset-btn" onclick="applyPreset('purple')">Synth</button>
+                    <button class="preset-btn" onclick="applyPreset('monokai')">Matrix</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>Project / Organization</label>
+                <input type="text" id="inputTitle" value="OPEN-FL" oninput="updateLogo()">
+            </div>
+
+            <div class="control-group">
+                <label>Repository Badge</label>
+                <input type="text" id="inputSubtitle" value="DAW REPO & CO-OP" oninput="updateLogo()">
+            </div>
+
+            <div class="control-group">
+                <label>Audio & Git Symbol</label>
+                <select id="selectIcon" onchange="updateLogo()">
+                    <option value="waveform">Audio Waveform Matrix</option>
+                    <option value="octowave">Octocat Audio Node</option>
+                    <option value="branch">Git Branch & Track</option>
+                    <option value="vinyl">Turntable Vinyl Disk</option>
+                    <option value="playhead">Sequencer Playhead</option>
+                    <option value="shield">Secure Core Badge</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>Brand Colors</label>
+                <div class="color-pickers">
+                    <div class="color-wrapper">
+                        <input type="color" id="colorPrimary" value="#ff7700" oninput="updateLogo()">
+                        <span>Primary</span>
+                    </div>
+                    <div class="color-wrapper">
+                        <input type="color" id="colorSecondary" value="#10b981" oninput="updateLogo()">
+                        <span>Accent</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Stage -->
+        <div class="preview-stage">
+            <div class="logo-canvas-box" id="logoBox">
+                <div id="logoPreviewElement">
+                    <div class="logo-emblem" id="emblemContainer"></div>
+                    <div class="logo-text-group">
+                        <div class="logo-title" id="previewTitle">OPEN-FL</div>
+                        <div class="logo-subtitle" id="previewSubtitle">DAW REPO & CO-OP</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions-row">
+                <button class="action-btn secondary" onclick="randomizeLogo()">🎲 Randomize</button>
+                <button class="action-btn" onclick="exportLogoPNG()">💾 Download GitHub PNG</button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="exportCanvas" width="800" height="800"></canvas>
+
+    <script>
+        const iconSVGs = {
+            waveform: `
+                <svg viewBox="0 0 100 100" width="100" height="100">
+                    <rect x="10" y="35" width="12" height="30" rx="6" fill="var(--primary)" />
+                    <rect x="28" y="20" width="12" height="60" rx="6" fill="var(--secondary)" />
+                    <rect x="46" y="10" width="12" height="80" rx="6" fill="var(--primary)" />
+                    <rect x="64" y="25" width="12" height="50" rx="6" fill="var(--secondary)" />
+                    <rect x="82" y="40" width="12" height="20" rx="6" fill="var(--primary)" />
+                </svg>
+            `,
+            octowave: `
+                <svg viewBox="0 0 100 100" width="100" height="100">
+                    <path fill="var(--primary)" d="M50 5C24.59 5 4 25.59 4 51C4 71.66 17.55 89.17 36.17 95.39C38.5 95.82 39.37 94.38 39.37 93.13C39.37 92 39.33 88.35 39.31 83.5C26.33 86.34 23.59 77.34 23.59 77.34C21.46 71.91 18.33 70.47 18.33 70.47C14.07 67.5 18.65 67.56 18.65 67.56C23.41 67.9 23.93 72.82 23.93 72.82C28.16 80.05 35 77.94 37.69 76.74C38.12 73.68 39.35 71.58 40.73 70.36C30.34 69.18 19.46 65.15 19.46 47.33C19.46 42.27 21.3 38.1 24.28 34.88C23.8 33.72 22.19 29.02 24.74 22.68C24.74 22.68 28.69 21.41 37.33 27.31C41.06 26.27 45.03 25.75 49.99 25.75C54.96 25.75 58.93 26.27 62.67 27.31C71.3 21.41 75.24 22.68 75.24 22.68C77.8 29.02 76.19 33.72 75.71 34.88C78.7 38.1 80.52 42.25 80.52 47.33C80.52 65.2 69.62 69.16 59.21 70.33C60.9 71.78 62.38 74.6 62.38 78.91C62.38 85.08 62.32 90.06 62.32 93.13C62.32 94.4 63.2 95.87 65.57 95.37C84.21 89.15 97.74 71.65 97.74 51C97.74 25.59 77.15 5 50 5Z"/>
+                    <circle cx="50" cy="50" r="16" fill="var(--secondary)" />
+                </svg>
+            `,
+            branch: `
+                <svg viewBox="0 0 100 100" width="100" height="100">
+                    <circle cx="30" cy="25" r="10" fill="var(--primary)" />
+                    <circle cx="30" cy="75" r="10" fill="var(--primary)" />
+                    <circle cx="70" cy="45" r="10" fill="var(--secondary)" />
+                    <path d="M30 35 V65 M30 45 C50 45 60 45 70 45" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" />
+                </svg>
+            `,
+            vinyl: `
+                <svg viewBox="0 0 100 100" width="100" height="100">
+                    <circle cx="50" cy="50" r="46" fill="none" stroke="var(--primary)" stroke-width="4" />
+                    <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2" />
+                    <circle cx="50" cy="50" r="20" fill="var(--secondary)" />
+                    <circle cx="50" cy="50" r="6" fill="#0d1117" />
+                </svg>
+            `,
+            playhead: `
+                <svg viewBox="0 0 100 100" width="100" height="100">
+                    <polygon points="20,10 80,30 80,90 20,70" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linejoin="round" />
+                    <line x1="35" y1="35" x2="65" y2="45" stroke="var(--secondary)" stroke-width="5" stroke-linecap="round" />
+                    <line x1="35" y1="55" x2="65" y2="65" stroke="var(--secondary)" stroke-width="5" stroke-linecap="round" />
+                </svg>
+            `,
+            shield: `
+                <svg viewBox="0 0 100 100" width="100" height="100">
+                    <path d="M50 10 L85 25 V55 C85 75 50 90 50 90 C50 90 15 75 15 55 V25 Z" fill="none" stroke="var(--primary)" stroke-width="6" stroke-linejoin="round" />
+                    <circle cx="50" cy="50" r="16" fill="var(--secondary)" />
+                </svg>
+            `
+        };
+
+        const presets = {
+            orange: { primary: '#ff7700', secondary: '#10b981', title: 'OPEN-FL', subtitle: 'DAW REPO & CO-OP', icon: 'waveform' },
+            github: { primary: '#58a6ff', secondary: '#238636', title: 'OPEN-FL', subtitle: 'GITHUB WORKFLOW', icon: 'octowave' },
+            cyber: { primary: '#00f0ff', secondary: '#ff007f', title: 'OPEN-FL', subtitle: 'SYNTHESIS CORE', icon: 'playhead' },
+            emerald: { primary: '#3fb950', secondary: '#2ea043', title: 'OPEN-FL', subtitle: 'SECURE REPO', icon: 'shield' },
+            purple: { primary: '#bc8cff', secondary: '#d2a8ff', title: 'OPEN-FL', subtitle: 'AUDIO BRANCH', icon: 'branch' },
+            monokai: { primary: '#a6e22e', secondary: '#66d9ef', title: 'OPEN-FL', subtitle: 'VINYL ENGINE', icon: 'vinyl' }
+        };
+
+        function updateLogo() {
+            const title = document.getElementById('inputTitle').value;
+            const subtitle = document.getElementById('inputSubtitle').value;
+            const iconKey = document.getElementById('selectIcon').value;
+            const primary = document.getElementById('colorPrimary').value;
+            const secondary = document.getElementById('colorSecondary').value;
+
+            document.getElementById('previewTitle').innerText = title;
+            document.getElementById('previewSubtitle').innerText = subtitle;
+
+            document.getElementById('previewTitle').style.color = primary;
+            document.getElementById('previewSubtitle').style.color = secondary;
+
+            const emblem = document.getElementById('emblemContainer');
+            emblem.innerHTML = iconSVGs[iconKey] || iconSVGs.waveform;
+            emblem.style.setProperty('--primary', primary);
+            emblem.style.setProperty('--secondary', secondary);
+        }
+
+        function applyPreset(name) {
+            const p = presets[name];
+            if (!p) return;
+            document.getElementById('inputTitle').value = p.title;
+            document.getElementById('inputSubtitle').value = p.subtitle;
+            document.getElementById('selectIcon').value = p.icon;
+            document.getElementById('colorPrimary').value = p.primary;
+            document.getElementById('colorSecondary').value = p.secondary;
+            updateLogo();
+        }
+
+        function randomizeLogo() {
+            const iconKeys = Object.keys(iconSVGs);
+            const presetKeys = Object.keys(presets);
+            const randomPreset = presets[presetKeys[Math.floor(Math.random() * presetKeys.length)]];
+            
+            document.getElementById('inputTitle').value = randomPreset.title;
+            document.getElementById('inputSubtitle').value = randomPreset.subtitle;
+            document.getElementById('selectIcon').value = iconKeys[Math.floor(Math.random() * iconKeys.length)];
+            document.getElementById('colorPrimary').value = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+            document.getElementById('colorSecondary').value = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+            updateLogo();
+        }
+
+        function exportLogoPNG() {
+            const canvas = document.getElementById('exportCanvas');
+            const ctx = canvas.getContext('2d');
+            const title = document.getElementById('inputTitle').value;
+            const subtitle = document.getElementById('inputSubtitle').value;
+            const primary = document.getElementById('colorPrimary').value;
+            const secondary = document.getElementById('colorSecondary').value;
+
+            ctx.fillStyle = '#0d1117';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const gradient = ctx.createRadialGradient(400, 400, 50, 400, 400, 400);
+            gradient.addColorStop(0, '#1f242c');
+            gradient.addColorStop(1, '#0d1117');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = primary;
+            ctx.font = `900 60px 'Orbitron', sans-serif`;
+            ctx.fillText(title, 400, 560);
+
+            ctx.fillStyle = secondary;
+            ctx.font = `700 20px 'Inter', sans-serif`;
+            ctx.fillText(subtitle.toUpperCase(), 400, 610);
+
+            const iconKey = document.getElementById('selectIcon').value;
+            let svgString = iconSVGs[iconKey]
+                .replace(/var\(--primary\)/g, primary)
+                .replace(/var\(--secondary\)/g, secondary);
+
+            // Use Data URI Base64 encoding for rock-solid sandbox compatibility
+            const base64SVG = btoa(unescape(encodeURIComponent(svgString)));
+            const dataUri = `data:image/svg+xml;base64,${base64SVG}`;
+            
+            const image = new Image();
+            image.onload = () => {
+                ctx.drawImage(image, 240, 150, 320, 320);
+                
+                const dataUrl = canvas.toDataURL('image/png');
+                
+                // Fallback approach: open in new tab if programmatic click download is blocked by iframe sandbox
+                try {
+                    const link = document.createElement('a');
+                    link.download = `open_fl_github_logo.png`;
+                    link.href = dataUrl;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                } catch (e) {
+                    const win = window.open();
+                    win.document.write(`<img src="${dataUrl}" alt="Logo" style="max-width:100%;background:#0d1117;padding:20px;"/><p>Right-click the image and select 'Save image as...'</p>`);
+                }
+            };
+            image.src = dataUri;
+        }
+
+        updateLogo();
+    </script>
+</body>
+</html>
